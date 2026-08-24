@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ساعت: گذشته و مانده | ریاضی دوم دبستان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FFD1E8; --pink-d:#F49AC1; --pink-dd:#E874AC;
+    --lav:#E3D6FF; --lav-d:#C6AEF0; --lav-dd:#A985E8;
+    --mint:#C8F4E0; --mint-d:#8FE0BE; --mint-dd:#57C793;
+    --peach:#FFE3C2; --peach-d:#FFC98B; --peach-dd:#FFAB4D;
+    --sky:#D2ECFF; --sky-d:#A9D8FF; --sky-dd:#78BEFF;
+    --cream:#FFF8FB;
+    --ink:#5B4B6A;
+    --soft:#FBEFF9;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0; height:100%;}
+  body{
+    font-family:'Vazirmatn', sans-serif;
+    background: radial-gradient(circle at 10% 10%, #FFE3F0 0%, #F1E4FF 40%, #E1F3FF 75%, #DFFCEF 100%);
+    height:100vh; height:100dvh; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    padding:0; color:var(--ink);
+  }
+  .app{ width:1200px; height:850px; flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; transform-origin:center center; }
+  .stage-wrap{ position:relative; width:1200px; height:755px; flex:none; perspective:2000px; border-radius:38px; box-shadow:0 40px 80px -25px rgba(232,116,172,0.4); }
+  .page{ position:absolute; inset:0; background:var(--cream); border-radius:38px; border:8px solid #fff; overflow:hidden; display:none; backface-visibility:hidden; transform-style:preserve-3d; }
+  .page.active{ display:block; }
+  .page-inner{ height:100%; display:flex; flex-direction:column; justify-content:center; gap:16px; padding:28px 50px; overflow:hidden;}
+
+  .top-bar{ display:flex; align-items:center; justify-content:space-between; }
+  .kicker{ display:inline-flex; align-items:center; gap:8px; background:var(--lav-dd); color:#fff; font-weight:800; font-size:18px; padding:9px 22px; border-radius:999px; }
+  .slide-tag{ font-size:15px; font-weight:800; color:var(--pink-dd); background:var(--soft); padding:8px 18px; border-radius:999px; }
+  h2{ font-size:30px; color:var(--lav-dd); font-weight:900; margin:0; text-align:center; }
+  .lead{ font-size:18px; font-weight:600; color:#7a668e; line-height:1.7; max-width:1000px; text-align:center; margin:0 auto; }
+  .lead b{ color:var(--pink-dd); }
+
+  /* COVER */
+  .cover{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; height:100%; gap:14px;
+    background: radial-gradient(circle at 88% 10%, rgba(255,171,77,0.25), transparent 42%), radial-gradient(circle at 8% 90%, rgba(169,133,232,0.3), transparent 45%), var(--cream); }
+  .cover .emoji{ font-size:70px; }
+  .cover .eyebrow2{ font-weight:800; color:#fff; background:var(--pink-dd); padding:9px 26px; border-radius:999px; font-size:18px; }
+  .cover h1{ font-size:50px; color:var(--lav-dd); font-weight:900; line-height:1.4; }
+  .cover h1 span{ color:var(--pink-dd); }
+  .cover p{ font-weight:600; font-size:19px; color:#7a668e; }
+  .cover .badges{ display:flex; gap:11px; margin-top:6px; flex-wrap:wrap; justify-content:center; max-width:950px; }
+  .cover .badges div{ font-weight:800; font-size:14px; padding:9px 17px; border-radius:14px; color:#6b4f7a; }
+  .b1{ background:var(--pink); } .b2{ background:var(--peach); } .b3{ background:var(--mint); } .b4{ background:var(--sky); } .b5{ background:var(--lav); }
+
+  /* CLOCK */
+  .clock-face{ position:relative; width:170px; height:170px; border-radius:50%; background:#fff; border:8px solid var(--pink-d); box-shadow:0 6px 0 var(--soft); flex:0 0 auto; }
+  .clock-tick{ position:absolute; width:4px; height:12px; background:var(--lav-d); left:50%; top:6px; transform-origin:2px 79px; border-radius:2px; }
+  .clock-hand{ position:absolute; left:50%; bottom:50%; transform-origin:bottom center; border-radius:6px; }
+  .hand-hour{ width:7px; height:44px; background:var(--ink); margin-inline-start:-3.5px; }
+  .hand-min{ width:5px; height:64px; background:var(--pink-dd); margin-inline-start:-2.5px; }
+  .clock-dot{ position:absolute; width:14px; height:14px; background:var(--pink-dd); border-radius:50%; left:50%; top:50%; transform:translate(-50%,-50%); }
+  .bow-deco{ position:absolute; top:-20px; left:50%; transform:translateX(-50%); font-size:26px; }
+
+  /* SLIDE 1: builder */
+  .builder-wrap{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .builder-top{ display:flex; align-items:center; gap:40px; }
+  .builder-pickers{ display:flex; flex-direction:column; gap:12px; }
+  .picker-label{ font-weight:800; font-size:15px; color:#7a668e; text-align:center; margin-bottom:4px; }
+  .picker-row{ display:flex; gap:5px; flex-wrap:wrap; max-width:420px; justify-content:center; }
+  .p-btn{ font-family:inherit; cursor:pointer; border:none; border-radius:10px; font-weight:800; font-size:13px; padding:7px 10px; color:#fff; background:var(--sky-d); }
+  .p-btn.on{ background:var(--sky-dd); }
+  .p-btn.hourbtn{ background:var(--mint-d); }
+  .p-btn.hourbtn.on{ background:var(--mint-dd); }
+  .builder-result-text{ font-weight:800; font-size:22px; color:var(--pink-dd); text-align:center; min-height:32px; }
+
+  /* SLIDE 2: exercise clocks */
+  .ex-clock-row{ display:flex; justify-content:center; gap:50px; }
+  .ex-clock-item{ display:flex; flex-direction:column; align-items:center; gap:12px; cursor:pointer; }
+  .ex-answer{ font-weight:800; font-size:17px; color:var(--pink-dd); min-height:24px; }
+
+  /* SLIDE 3: matching */
+  .match-wrap{ display:flex; flex-direction:column; align-items:center; gap:20px; }
+  .match-row{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+  .row-label{ font-weight:800; font-size:14px; color:#7a668e; text-align:center; }
+  .match-chip{ font-family:inherit; cursor:pointer; width:56px; height:56px; border-radius:50%; border:none; font-weight:900; font-size:22px; color:#fff; background:var(--sky-d); }
+  .match-chip.en{ background:var(--sky-d); }
+  .match-chip.fa{ background:var(--peach-d); color:#7a3d00; }
+  .match-chip.calc{
+    width:64px; height:86px; padding:0; border-radius:14px; background:#fff;
+    border:6px solid #ccc; position:relative; overflow:hidden;
+  }
+  .sevenseg .seg{ position:absolute; background:#161616; border-radius:2px; }
+  .sevenseg .seg-a{ left:14px; top:8px; width:36px; height:7px; }
+  .sevenseg .seg-g{ left:14px; top:38.5px; width:36px; height:7px; }
+  .sevenseg .seg-d{ left:14px; top:69px; width:36px; height:7px; }
+  .sevenseg .seg-f{ left:9px; top:13px; width:7px; height:28px; }
+  .sevenseg .seg-b{ left:48px; top:13px; width:7px; height:28px; }
+  .sevenseg .seg-e{ left:9px; top:44px; width:7px; height:28px; }
+  .sevenseg .seg-c{ left:48px; top:44px; width:7px; height:28px; }
+  .sevenseg.one .seg-b, .sevenseg.one .seg-c{ left:33px; width:9px; }
+  .sevenseg.one .seg-a{ left:24px; top:8px; width:9px; height:7px; transform:skewX(-20deg); }
+  .match-chip.digital{ width:56px; height:56px; border-radius:10px; background:#1b1f28; color:#2be36a; font-family:'Courier New', monospace; font-weight:900; font-size:24px; letter-spacing:1px; box-shadow: inset 0 0 6px rgba(43,227,106,0.6); }
+  .match-chip.selected{ outline:4px solid var(--pink-dd); }
+  .match-chip.solved{ background:var(--mint-dd); color:#fff; cursor:default; }
+  .match-chip.calc.solved{ background:#fff; opacity:0.45; }
+  .match-msg{ font-weight:800; font-size:17px; min-height:24px; }
+
+  /* SLIDE 4: pattern chains */
+  .chain-block{ margin-bottom:8px; }
+  .chain{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .chip{ background:linear-gradient(150deg,var(--sky),var(--sky-dd)); color:#fff; font-weight:800; font-size:18px; padding:10px 16px; border-radius:12px; }
+  .chip.blank{ background:#fff; border:3px dashed var(--pink-dd); color:var(--pink-dd); cursor:pointer; }
+  .chip.blank.solved{ border-style:solid; background:var(--soft); }
+
+  /* SLIDE 5: flower compare */
+  .compare-row{ display:flex; justify-content:center; gap:40px; }
+  .compare-card{ background:#fff; border-radius:22px; padding:16px 20px; text-align:center; box-shadow:0 6px 0 var(--soft); cursor:pointer; width:320px; }
+  .compare-flowers{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; min-height:100px; align-items:center; }
+  .compare-flowers span{ font-size:30px; }
+  .compare-count{ font-weight:900; font-size:24px; color:var(--pink-dd); margin-top:8px; min-height:32px; }
+  .compare-card.winner{ box-shadow:0 6px 0 var(--mint-dd); border:3px solid var(--mint-dd); }
+
+  /* SUMMARY */
+  .summary-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:15px; }
+  .sum-card{ background:#fff; border-radius:20px; padding:16px 20px; display:flex; gap:14px; align-items:center; box-shadow:0 6px 0 var(--soft); }
+  .sum-card .num{ width:42px; height:42px; border-radius:50%; background:var(--peach-d); color:#7a3d00; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:17px; flex:0 0 auto;}
+  .sum-card p{ font-weight:700; color:var(--lav-dd); font-size:15px; margin:0;}
+  .final-msg{ text-align:center; background:linear-gradient(120deg,var(--pink-dd),var(--lav-dd)); color:#fff; font-weight:800; padding:15px 20px; border-radius:18px; font-size:18px; }
+
+  .controls-bar{ display:flex; align-items:center; justify-content:center; gap:18px; margin-top:14px; }
+  .nav-btn{ font-family:inherit; cursor:pointer; border:none; border-radius:18px; background:var(--lav-dd); color:#fff; font-weight:800; font-size:18px; padding:13px 26px; box-shadow:0 6px 0 #8a5fd6; }
+  .nav-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #8a5fd6; }
+  .nav-btn:disabled{ opacity:.35; cursor:default; box-shadow:none; }
+  .dots{ display:flex; gap:9px; }
+  .dot{ width:12px; height:12px; border-radius:50%; background:#f3d9ee; cursor:pointer; border:none; padding:0; }
+  .dot.on{ background:var(--pink-dd); width:28px; border-radius:7px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage-wrap" id="stageWrap">
+
+    <!-- 0: COVER -->
+    <div class="page active" data-idx="0">
+      <div class="page-inner cover">
+        <div class="eyebrow2">ریاضی دوم دبستان · فصل ۱</div>
+        <div class="emoji">🎀🕐🌸</div>
+        <h1>ساعت: <span>گذشته</span> و <span>مانده</span></h1>
+        <p>بیا با هم یاد بگیریم بگیم از یک ساعت گذشته یا به ساعت بعدی مانده!</p>
+        <div class="badges">
+          <div class="b1">🕐 گذشته و مانده</div>
+          <div class="b2">🔢 وصل‌کردن عددها</div>
+          <div class="b3">🔗 الگوی عددی</div>
+          <div class="b4">🌸 مقایسهٔ گل‌ها</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1: CLOCK BUILDER -->
+    <div class="page" data-idx="1">
+      <div class="page-inner">
+        <div class="top-bar"><span class="kicker">🕐 فعالیت</span><span class="slide-tag">۱ - بساز و بخوان</span></div>
+        <h2>ساعت را انتخاب کن!</h2>
+        <div class="builder-wrap">
+          <div class="builder-top">
+            <div class="clock-face" id="builderClock">
+              <div class="bow-deco">🎀</div>
+              <div class="clock-dot"></div>
+              <div class="clock-hand hand-hour" id="bHourHand"></div>
+              <div class="clock-hand hand-min" id="bMinHand"></div>
+            </div>
+            <div class="builder-pickers">
+              <div>
+                <div class="picker-label">ساعت 🌸</div>
+                <div class="picker-row" id="hourPicker"></div>
+              </div>
+              <div>
+                <div class="picker-label">وضعیت عقربه 💙</div>
+                <div class="picker-row" id="minPicker"></div>
+              </div>
+            </div>
+          </div>
+          <div class="builder-result-text" id="builderResultText"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2: EXERCISE CLOCKS -->
+    <div class="page" data-idx="2">
+      <div class="page-inner">
+        <div class="top-bar"><span class="kicker">📝 تمرین</span><span class="slide-tag">۲ - هر شکل چه ساعتی را نشان می‌دهد؟</span></div>
+        <h2>روی هر ساعت کلیک کن تا زمانش را ببینی</h2>
+        <div class="ex-clock-row" id="exClockRow"></div>
+      </div>
+    </div>
+
+    <!-- 3: DIGIT MATCHING -->
+    <div class="page" data-idx="3">
+      <div class="page-inner">
+        <div class="top-bar"><span class="kicker">🔢 تمرین</span><span class="slide-tag">۳ - وصل‌کردن عددهای مثل هم</span></div>
+        <h2>عدد انگلیسی را با عدد فارسی‌اش جفت کن</h2>
+        <div class="match-wrap">
+          <div class="row-label">عددهای لاتین</div>
+          <div class="match-row" id="matchRowEn"></div>
+          <div class="row-label">عددهای فارسی (رقمی)</div>
+          <div class="match-row" id="matchRowFa"></div>
+          <div class="row-label">مدل ماشین‌حساب</div>
+          <div class="match-row" id="matchRowCalc"></div>
+          <div class="match-msg" id="matchMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4: NUMBER PATTERNS -->
+    <div class="page" data-idx="4">
+      <div class="page-inner">
+        <div class="top-bar"><span class="kicker">🔗 فعالیت</span><span class="slide-tag">۴ - در جای خالی عدد مناسب بنویسید</span></div>
+        <h2>خانه‌های خالی را با کلیک پر کن</h2>
+        <div class="chain-block"><div class="chain" id="chain1"></div></div>
+        <div class="chain-block"><div class="chain" id="chain2"></div></div>
+      </div>
+    </div>
+
+    <!-- 5: FLOWER COMPARE -->
+    <div class="page" data-idx="5">
+      <div class="page-inner">
+        <div class="top-bar"><span class="kicker">🌸 حدس بزن</span><span class="slide-tag">۵ - کدام دسته گل بیشتر است؟</span></div>
+        <h2>بدون شمردن حدس بزن، بعد کلیک کن تا بشماری!</h2>
+        <div class="compare-row" id="compareRow"></div>
+      </div>
+    </div>
+
+    <!-- 6: SUMMARY -->
+    <div class="page" data-idx="6">
+      <div class="page-inner">
+        <div class="top-bar"><span class="kicker">✅ آفرین!</span><span class="slide-tag">جمع‌بندی</span></div>
+        <h2>چه چیزهایی یاد گرفتیم؟</h2>
+        <div class="summary-grid">
+          <div class="sum-card"><div class="num">۱</div><p>وقتی عقربه‌ها دقیقاً روی یک عدد هستند، می‌گوییم «ساعت X است».</p></div>
+          <div class="sum-card"><div class="num">۲</div><p>وقتی از یک ساعت کمی گذشته باشد می‌گوییم «از ساعت X گذشته است» و وقتی نزدیک ساعت بعدی باشد می‌گوییم «مانده تا ساعت X».</p></div>
+          <div class="sum-card"><div class="num">۳</div><p>عددهای انگلیسی و فارسی را می‌توانیم به هم جفت کنیم.</p></div>
+          <div class="sum-card"><div class="num">۴</div><p>می‌توانیم بدون شمردن، حدس بزنیم کدام دسته بیشتر است.</p></div>
+        </div>
+        <div class="final-msg">🌸 آفرین عزیزم، خیلی خوب یاد گرفتی! 🌸</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="controls-bar">
+    <button class="nav-btn" id="prevBtn" onclick="go(current-1)">‹ قبلی</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="nextBtn" onclick="go(current+1)">بعدی ›</button>
+  </div>
+</div>
+
+<script>
+  const faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  function toFa(n){ return String(n).replace(/\d/g, d=>faDigits[d]); }
+
+  /* ---- navigation ---- */
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const total = pages.length;
+  let current = 0;
+  const dotsWrap = document.getElementById('dots');
+  pages.forEach((_,i)=>{
+    const b = document.createElement('button');
+    b.className='dot'+(i===0?' on':'');
+    b.onclick=()=>go(i);
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.children);
+  function updateNav(){
+    document.getElementById('prevBtn').disabled = current===0;
+    document.getElementById('nextBtn').disabled = current===total-1;
+    dots.forEach((d,i)=> d.classList.toggle('on', i===current));
+  }
+  function go(idx){
+    if(idx<0 || idx>=total || idx===current) return;
+    const dir = idx>current ? 1 : -1;
+    const oldPage = pages[current];
+    const newPage = pages[idx];
+    newPage.style.transition='none';
+    newPage.style.transform = 'rotateY('+(90*dir)+'deg)';
+    newPage.style.opacity='0';
+    newPage.classList.add('active');
+    newPage.style.zIndex='3';
+    oldPage.style.zIndex='2';
+    void newPage.offsetWidth;
+    oldPage.style.transition='transform .5s ease, opacity .5s ease';
+    oldPage.style.transform = 'rotateY('+(-90*dir)+'deg)';
+    oldPage.style.opacity='0';
+    newPage.style.transition='transform .5s ease .08s, opacity .5s ease .08s';
+    newPage.style.transform='rotateY(0deg)';
+    newPage.style.opacity='1';
+    setTimeout(()=>{
+      oldPage.classList.remove('active');
+      oldPage.style.transition='none';
+      oldPage.style.transform='none';
+      oldPage.style.opacity='1';
+      oldPage.style.zIndex='';
+      newPage.style.zIndex='';
+      current = idx;
+      updateNav();
+    }, 620);
+  }
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='ArrowRight' || e.key===' ' || e.key==='ArrowDown') go(current+1);
+    if(e.key==='ArrowLeft' || e.key==='ArrowUp') go(current-1);
+  });
+
+  /* ---- clock helpers ---- */
+  function buildClockTicks(face){
+    for(let i=0;i<12;i++){
+      const t = document.createElement('div');
+      t.className='clock-tick';
+      t.style.transform = 'rotate('+(i*30)+'deg)';
+      face.appendChild(t);
+    }
+  }
+  function setClockHands(hourHandEl, minHandEl, hour, minute){
+    const hourAngle = (hour%12)*30 + minute*0.5;
+    const minAngle = minute*6;
+    hourHandEl.style.transform = 'rotate('+hourAngle+'deg)';
+    minHandEl.style.transform = 'rotate('+minAngle+'deg)';
+  }
+  function timeText(hour, state){
+    hour = hour%12; if(hour===0) hour=12;
+    if(state==='exact') return 'ساعت ' + toFa(hour) + ' است';
+    if(state==='past') return 'از ساعت ' + toFa(hour) + ' گذشته است';
+    let nextHour = hour+1; if(nextHour===13) nextHour=1;
+    return 'مانده تا ساعت ' + toFa(nextHour);
+  }
+
+  /* ---- Slide 1: builder ---- */
+  const builderClock = document.getElementById('builderClock');
+  buildClockTicks(builderClock);
+  const bHourHand = document.getElementById('bHourHand');
+  const bMinHand = document.getElementById('bMinHand');
+  let curHour=3, curState='exact';
+  const stateMinutes = { exact:0, past:15, to:45 };
+  const hourPicker = document.getElementById('hourPicker');
+  const minPicker = document.getElementById('minPicker');
+  for(let h=1;h<=12;h++){
+    const b = document.createElement('button');
+    b.className='p-btn hourbtn'+(h===curHour?' on':'');
+    b.textContent=toFa(h);
+    b.onclick=()=>{ curHour=h; Array.from(hourPicker.children).forEach(x=>x.classList.remove('on')); b.classList.add('on'); updateBuilderClock(); };
+    hourPicker.appendChild(b);
+  }
+  [
+    {state:'exact', label:'ساعت است'},
+    {state:'past', label:'گذشته است'},
+    {state:'to', label:'مانده است'}
+  ].forEach(opt=>{
+    const b = document.createElement('button');
+    b.className='p-btn'+(opt.state===curState?' on':'');
+    b.textContent=opt.label;
+    b.onclick=()=>{ curState=opt.state; Array.from(minPicker.children).forEach(x=>x.classList.remove('on')); b.classList.add('on'); updateBuilderClock(); };
+    minPicker.appendChild(b);
+  });
+  function updateBuilderClock(){
+    setClockHands(bHourHand, bMinHand, curHour, stateMinutes[curState]);
+    document.getElementById('builderResultText').textContent = timeText(curHour, curState);
+  }
+  updateBuilderClock();
+
+  /* ---- Slide 2: exercise clocks ---- */
+  const exTimes = [ {h:2, s:'past'}, {h:9, s:'exact'}, {h:7, s:'to'} ];
+  const exClockRow = document.getElementById('exClockRow');
+  exTimes.forEach(t=>{
+    const item = document.createElement('div');
+    item.className='ex-clock-item';
+    const face = document.createElement('div');
+    face.className='clock-face';
+    buildClockTicks(face);
+    const dot = document.createElement('div'); dot.className='clock-dot'; face.appendChild(dot);
+    const hh = document.createElement('div'); hh.className='clock-hand hand-hour'; face.appendChild(hh);
+    const mh = document.createElement('div'); mh.className='clock-hand hand-min'; face.appendChild(mh);
+    setClockHands(hh, mh, t.h, stateMinutes[t.s]);
+    const ans = document.createElement('div');
+    ans.className='ex-answer';
+    item.appendChild(face);
+    item.appendChild(ans);
+    item.onclick = ()=>{ ans.textContent = timeText(t.h, t.s); };
+    exClockRow.appendChild(item);
+  });
+
+  /* ---- Slide 3: digit matching (Latin / Persian digit / Persian word) ---- */
+  const digitVals = [6,2,4,5,1,7,3,9,8];
+  const matchRowEn = document.getElementById('matchRowEn');
+  const matchRowFa = document.getElementById('matchRowFa');
+  const matchRowCalc = document.getElementById('matchRowCalc');
+
+  function shuffled(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+
+  shuffled(digitVals).forEach(v=>{
+    const c = document.createElement('button');
+    c.className='match-chip en';
+    c.textContent = v;
+    c.dataset.val = v;
+    c.onclick = ()=> selectChip(c);
+    matchRowEn.appendChild(c);
+  });
+  shuffled(digitVals).forEach(v=>{
+    const c = document.createElement('button');
+    c.className='match-chip fa';
+    c.textContent = toFa(v);
+    c.dataset.val = v;
+    c.onclick = ()=> selectChip(c);
+    matchRowFa.appendChild(c);
+  });
+  const digitColors = {0:'#8bc34a',1:'#d32f2f',2:'#1976a8',3:'#2e7d32',4:'#f2b705',5:'#0d3b4a',6:'#6a1b9a',7:'#e07b1a',8:'#d81b60',9:'#00acc1'};
+  const segMap = {
+    0:['a','b','c','d','e','f'],
+    1:['a','b','c'],
+    2:['a','b','g','e','d'],
+    3:['a','b','g','c','d'],
+    4:['f','g','b','c'],
+    5:['a','f','g','c','d'],
+    6:['a','f','g','e','c','d'],
+    7:['a','b','c'],
+    8:['a','b','c','d','e','f','g'],
+    9:['a','b','c','d','f','g']
+  };
+  function makeSevenSeg(v){
+    const box = document.createElement('div');
+    box.className='sevenseg' + (v===1 ? ' one' : '');
+    box.style.position='absolute'; box.style.inset='0';
+    segMap[v].forEach(s=>{
+      const seg = document.createElement('div');
+      seg.className='seg seg-'+s;
+      box.appendChild(seg);
+    });
+    return box;
+  }
+  shuffled(digitVals).forEach(v=>{
+    const c = document.createElement('button');
+    c.className='match-chip calc';
+    c.style.borderColor = digitColors[v];
+    c.appendChild(makeSevenSeg(v));
+    c.dataset.val = v;
+    c.onclick = ()=> selectChip(c);
+    matchRowCalc.appendChild(c);
+  });
+
+  let pendingChip = null;
+  function selectChip(chip){
+    if(chip.classList.contains('solved')) return;
+    if(!pendingChip){ pendingChip = chip; chip.classList.add('selected'); return; }
+    if(pendingChip === chip) return;
+    const msg = document.getElementById('matchMsg');
+    if(pendingChip.dataset.val === chip.dataset.val){
+      pendingChip.classList.add('solved'); pendingChip.classList.remove('selected');
+      chip.classList.add('solved');
+      msg.textContent='آفرین! درست بود 🎉'; msg.style.color='var(--mint-dd)';
+    } else {
+      pendingChip.classList.remove('selected');
+      msg.textContent='دوباره امتحان کن 🙂'; msg.style.color='var(--pink-dd)';
+    }
+    pendingChip = null;
+  }
+
+  /* ---- Slide 4: patterns ---- */
+  function buildChain(elId, arr, answers){
+    const el = document.getElementById(elId);
+    let ai=0;
+    arr.forEach(v=>{
+      const c = document.createElement('div');
+      if(v===null){
+        c.className='chip blank'; c.textContent='؟';
+        const ans = answers[ai++];
+        c.onclick = ()=>{ c.textContent = toFa(ans); c.classList.add('solved'); };
+      } else {
+        c.className='chip'; c.textContent = toFa(v);
+      }
+      el.appendChild(c);
+    });
+  }
+  buildChain('chain1', [7,null,null,10], [8,9]);
+  buildChain('chain2', [null,null,3,null,5], [1,2,4]);
+
+  /* ---- Slide 5: flower compare ---- */
+  const compareData = [
+    {icon:'🌸', count:6},
+    {icon:'🌼', count:7}
+  ];
+  const compareRow = document.getElementById('compareRow');
+  const cardEls=[];
+  compareData.forEach(d=>{
+    const card = document.createElement('div');
+    card.className='compare-card';
+    const flowers = document.createElement('div');
+    flowers.className='compare-flowers';
+    for(let i=0;i<d.count;i++){ const s=document.createElement('span'); s.textContent=d.icon; flowers.appendChild(s); }
+    const countEl = document.createElement('div');
+    countEl.className='compare-count';
+    card.appendChild(flowers);
+    card.appendChild(countEl);
+    card.onclick = ()=>{
+      cardEls.forEach(c=>c.el.classList.remove('winner'));
+      cardEls.forEach(c=>{ c.countEl.textContent = toFa(c.count) + ' تا'; });
+      const maxCount = Math.max(...compareData.map(x=>x.count));
+      cardEls.forEach(c=>{ if(c.count===maxCount) c.el.classList.add('winner'); });
+    };
+    compareRow.appendChild(card);
+    cardEls.push({el:card, countEl:countEl, count:d.count});
+  });
+
+  updateNav();
+
+  /* ---- auto-scale whole app to fit viewport, no scrolling ever ---- */
+  function fitScale(){
+    const app = document.querySelector('.app');
+    const margin = 16;
+    const scaleX = (window.innerWidth - margin) / 1200;
+    const scaleY = (window.innerHeight - margin) / 850;
+    const scale = Math.min(scaleX, scaleY, 1.6);
+    app.style.transform = 'scale(' + scale + ')';
+  }
+  window.addEventListener('resize', fitScale);
+  window.addEventListener('orientationchange', fitScale);
+  fitScale();
+</script>
+</body>
+</html>
